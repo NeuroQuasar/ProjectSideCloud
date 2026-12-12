@@ -1,42 +1,37 @@
-class Caesar():
+class Caesar:
+    """Encrypt and decrypt text with a Caesar shift."""
 
-    def __init__(self):
-        self.LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
-        self.translated = ''
+    LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 
-    def __crypt(self, mode):
-        for symbol in self.message.upper():
-            if symbol in self.LETTERS:
-                num = self.LETTERS.find(symbol)
-                if mode == 'encrypt':
-                    num = num + self.key
-                elif mode == 'decrypt':
-                    num = num - self.key
+    def __init__(self, key=0):
+        self.key = key
 
-                if num >= len(self.LETTERS):
-                    num = num - len(self.LETTERS)
-                elif num < 0:
-                    num = num + len(self.LETTERS)
+    def _crypt(self, message, direction):
+        translated = []
+        key = self.key * direction
 
-                self.translated = self.translated + self.LETTERS[num]
+        for symbol in message:
+            if symbol.isalpha() and symbol.isascii():
+                alphabet = self.LETTERS if symbol.isupper() else self.LETTERS.lower()
+                index = alphabet.index(symbol)
+                translated.append(alphabet[(index + key) % len(alphabet)])
             else:
-                self.translated = self.translated + symbol
+                translated.append(symbol)
 
-        return self.translated
+        return "".join(translated)
 
-    def encrypt(self, message, key=0):
-        self.translated = ''
-        self.key = key
-        self.message = message
-        return self.__crypt('encrypt')
+    def encrypt(self, message, key=None):
+        if key is not None:
+            self.key = key
+        return self._crypt(message, 1)
 
-    def decrypt(self, message, key=0):
-        self.translated = ''
-        self.key = key
-        self.message = message
-        return self.__crypt('decrypt')
+    def decrypt(self, message, key=None):
+        if key is not None:
+            self.key = key
+        return self._crypt(message, -1)
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     cipher = Caesar()
-    print cipher.encrypt(message='Secret message.', key=13)
-    print cipher.decrypt(message='FRPERG ZRFFNTR.', key=13)
+    print(cipher.encrypt("Secret message.", 13))
+    print(cipher.decrypt("FRPERG ZRFFNTR.", 13))
