@@ -4,6 +4,8 @@ class Caesar:
     LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 
     def __init__(self, key=0):
+        if not isinstance(key, int):
+            raise TypeError("Caesar key must be an integer")
         self.key = key
 
     def _crypt(self, message, direction):
@@ -22,11 +24,15 @@ class Caesar:
 
     def encrypt(self, message, key=None):
         if key is not None:
+            if not isinstance(key, int):
+                raise TypeError("Caesar key must be an integer")
             self.key = key
         return self._crypt(message, 1)
 
     def decrypt(self, message, key=None):
         if key is not None:
+            if not isinstance(key, int):
+                raise TypeError("Caesar key must be an integer")
             self.key = key
         return self._crypt(message, -1)
 

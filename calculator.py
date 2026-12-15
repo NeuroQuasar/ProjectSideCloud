@@ -3,6 +3,7 @@
 import ast
 import math
 import operator
+import re
 
 
 _OPERATORS = {
@@ -24,6 +25,11 @@ _FUNCTIONS = {
     "sinh": math.sinh,
     "tanh": math.tanh,
     "sqrt": math.sqrt,
+    "abs": abs,
+    "log": math.log,
+    "log10": math.log10,
+    "floor": math.floor,
+    "ceil": math.ceil,
     "radians": math.radians,
     "pow": pow,
 }
@@ -33,13 +39,14 @@ _CONSTANTS = {"pi": math.pi, "e": math.e}
 
 def calc(term):
     """Evaluate a limited arithmetic expression safely."""
-    term = term.strip().lower().replace("^", "**").replace("mod", "%")
+    term = term.strip().lower().replace("^", "**")
+    term = re.sub(r"\bmod\b", "%", term)
     term = term.replace("=", "").replace("?", "").replace(" ", "")
 
     def evaluate(node):
         if isinstance(node, ast.Expression):
             return evaluate(node.body)
-        if isinstance(node, ast.Constant) and isinstance(node.value, (int, float)):
+        if isinstance(node, ast.Constant) and type(node.value) in (int, float):
             return node.value
         if isinstance(node, ast.Name):
             if node.id in _CONSTANTS:

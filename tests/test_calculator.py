@@ -12,6 +12,10 @@ from calculator import calc
         ("16 mod 3", 1),
         ("sin(radians(90))", 1),
         ("sqrt(16)", 4),
+        ("abs(-7)", 7),
+        ("log10(100)", 2),
+        ("floor(pi)", 3),
+        ("ceil(pi)", 4),
         ("pi", 3.141592653589793),
     ],
 )
