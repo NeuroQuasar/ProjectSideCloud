@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "calcsuite"
+version = "2.0.0"
+description = "A suite of terminal calculators: scientific, graphing, calculus, quantum, matrix, statistics, programmer, financial, unit conversion and more, plus a Caesar cipher tool."
+readme = "README.md"
+requires-python = ">=3.10"
+keywords = ["calculator", "graphing", "scientific", "quantum", "matrix", "statistics", "cipher"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Environment :: Console",
+    "Topic :: Scientific/Engineering :: Mathematics",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8,<10"]
+
+[project.scripts]
+calcsuite = "calcsuite.__main__:main"
+
+[tool.setuptools]
+packages = ["calcsuite"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
