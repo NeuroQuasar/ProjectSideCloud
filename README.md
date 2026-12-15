@@ -1,7 +1,7 @@
 # calcsuite
 
 A suite of calculators for the terminal and for Python: scientific,
-graphing, calculus, equation solving, matrices, statistics, a quantum
+algebraic (symbolic), graphing, calculus, equation solving, matrices, statistics, a quantum
 circuit simulator, programmer, number theory, financial, unit conversion,
 dates, health, geometry, electrical and RPN. It also includes a Caesar and
 Vigenère cipher tool.
@@ -30,6 +30,8 @@ python3 -m calcsuite calc --complex "e^(i pi)"
 python3 -m calcsuite plot "sin(x)" "x/3" --xmin -6 --xmax 6 --svg plot.svg
 python3 -m calcsuite convert 5 km mi
 python3 -m calcsuite cipher crack "Wkh txlfn eurzq ira"
+python3 -m calcsuite algebra "factor x^4 - 1"     # any calculator can run one command
+python3 -m calcsuite algebra "solve a x^2 + b x + c = 0 for x"
 ```
 
 ## Calculators
@@ -37,6 +39,7 @@ python3 -m calcsuite cipher crack "Wkh txlfn eurzq ira"
 | Calculator | What it does | Example input |
 |---|---|---|
 | **Scientific** | Trig/inverse/hyperbolic functions, logs, factorials, nCr/nPr, GCD/LCM, variables, `ans`, memory, history. Degree and radian modes, complex mode and exact-fraction mode | `x = 4` then `3x^2 + 2x`, `deg`, `sin(30)`, `complex on`, `sqrt(-9)` |
+| **Algebraic** | Symbolic maths with letters. Simplifies, expands and factors (`x^4 + 4` gives `(x^2 - 2x + 2)(x^2 + 2x + 2)`), cancels fractions, and keeps radicals and complex numbers exact. Solves equations exactly, including ones with letters (`a x + b = c` for x). Also derivatives, integrals (exact definite integrals too), substitution, polynomial division, GCD/LCM, partial fractions and completing the square | `(x^2 - 1)/(x - 1)`, `factor x^3 - x`, `x^2 + 2x + 5 = 0`, `diff x^2 sin(x)`, `integrate 1/(1 + x^2), x, 0, 1` |
 | **Graphing** | Plots functions of x (several at once) and parametric and polar curves in the terminal, or exports them as SVG. Also tables of values, roots, intersections and extrema | `plot sin(x), x/5`, `window -5 5 -2 2`, `polar cos(3t)`, `svg out.svg` |
 | **Calculus** | Derivatives (orders 1–4), definite integrals including infinite limits, limits, Newton's method, Σ and Π (including infinite series), Taylor polynomials, arc length, area between curves | `int e^(-x^2), -inf, inf`, `limit sin(x)/x, 0`, `sum 1/n^2, 1, inf` |
 | **Equation solver** | Linear, quadratic (with vertex) and cubic equations, any polynomial with complex roots, any equation f(x) = g(x), and systems of linear equations | `quad 1 -3 2`, `poly x^3 - 6x^2 + 11x - 6`, `eq cos(x) = x`, `system 2x + y = 5; x - y = 1` |
@@ -56,11 +59,21 @@ python3 -m calcsuite cipher crack "Wkh txlfn eurzq ira"
 
 Type `help` inside any calculator to see all its commands.
 
+Notes on the algebraic calculator:
+
+- Letter case matters: `E` is a variable, while `e` is Euler's number and
+  `i` is the imaginary unit.
+- Multi-letter names are single variables, so write `a x` or `a*x` for a
+  product. `ax` is one variable called `ax`.
+- When simplifying roots, variables are assumed to be positive, so
+  `sqrt(x^2)` gives `x`. Antiderivatives write `ln(x)` where `ln|x|` is
+  meant for negative x.
+
 ## Using it from Python
 
 ```python
 from calcsuite import evaluate, Evaluator
-from calcsuite import calculus, graphing, quantum, matrix
+from calcsuite import algebra, calculus, graphing, quantum, matrix
 
 evaluate("2x^2 + 1", x=3)                     # 19
 Evaluator(angle_mode="deg").evaluate("sin(30)")  # 0.5
@@ -69,6 +82,9 @@ print(graphing.plot(["sin(x)", "cos(x)"], -6.3, 6.3))
 qc = quantum.QuantumCircuit(2).h(0).cx(0, 1)
 qc.probabilities()                            # {'00': 0.5, '11': 0.5}
 matrix.inverse([[1, 2], [3, 4]])              # exact Fractions
+algebra.factor("x^2 - 4y^2")                  # '(x - 2y)(x + 2y)'
+algebra.solve("x^2 = 2")                      # [-sqrt(2), sqrt(2)] as exact expressions
+algebra.derivative("x^2 sin(x)")              # x^2·cos(x) + 2x·sin(x)
 ```
 
 ## About the cipher tool

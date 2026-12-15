@@ -12,6 +12,7 @@ from .expression import CalculatorError
 # (command, module, title, description)
 CALCULATORS = [
     ("scientific", "scientific", "Scientific", "functions, constants, variables, degrees/radians, complex, fractions"),
+    ("algebra", "algebra", "Algebraic", "simplify, factor, expand, solve, differentiate and integrate with letters"),
     ("graphing", "graphing", "Graphing", "plot functions, parametric and polar curves; roots, intersections, SVG"),
     ("calculus", "calculus", "Calculus", "derivatives, integrals, limits, series, Taylor polynomials"),
     ("solver", "solver", "Equation solver", "quadratic, cubic, polynomial, any f(x) = g(x), linear systems"),
@@ -37,6 +38,18 @@ def _open(module_name: str):
         module.interactive()
     else:
         module.main()
+
+
+def run_line(module_name: str, line: str) -> str:
+    """Run a single command in one calculator and return its output."""
+    module = importlib.import_module(f".{module_name}", __package__)
+    if module_name == "scientific":
+        return module.ScientificCalculator().handle(line) or ""
+    if module_name == "rpn":
+        calc = module.RPNCalculator()
+        calc.run(line)
+        return calc.show()
+    return module.build_shell().execute(line) or ""
 
 
 def menu(input_func=input, output=print):
@@ -72,7 +85,8 @@ def _build_parser():
     sub = parser.add_subparsers(dest="command")
     for name, _, title, description in CALCULATORS:
         if name != "cipher":
-            sub.add_parser(name, help=f"open the {title} calculator ({description})")
+            p = sub.add_parser(name, help=f"open the {title} calculator ({description})")
+            p.add_argument("line", nargs="*", help="run one command instead of opening the calculator")
 
     p = sub.add_parser("calc", help="evaluate one expression, e.g. calcsuite calc \"2^10 + sqrt(16)\"")
     p.add_argument("expression", nargs="+")
@@ -136,8 +150,11 @@ def main(argv=None) -> int:
                 print(f"{name:<13} {title}: {description}")
         else:
             module = next(m for name, m, _, _ in CALCULATORS if name == args.command)
-            _open(module)
-    except CalculatorError as exc:
+            if args.line:
+                print(run_line(module, " ".join(args.line)))
+            else:
+                _open(module)
+    except (CalculatorError, ValueError, ArithmeticError) as exc:
         print(f"Error: {exc}", file=sys.stderr)
         return 1
     return 0

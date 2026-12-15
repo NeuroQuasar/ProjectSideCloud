@@ -40,8 +40,8 @@ class CalculatorError(ValueError):
 
 _TOKEN = re.compile(
     r"""
-    (?P<number>(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?j?)
-  | (?P<name>[a-z_][a-z_0-9]*)
+    (?P<number>(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?j?)
+  | (?P<name>[A-Za-z_][A-Za-z_0-9]*)
   | (?P<op>\*\*|//|==|!=|<=|>=|[-+*/%(),!<>])
   | (?P<space>\s+)
     """,
@@ -116,17 +116,23 @@ def _apply_factorials(tokens):
     return out
 
 
-def preprocess(text: str, functions: Iterable[str] = ()) -> str:
-    """Convert calculator syntax into a Python expression string."""
+def preprocess(text: str, functions: Iterable[str] = (), lowercase: bool = True) -> str:
+    """Convert calculator syntax into a Python expression string.
+
+    With ``lowercase=False`` letter case is kept, so ``E`` and ``e`` are
+    different names (used by the algebraic calculator).
+    """
     if len(text) > MAX_EXPRESSION_LENGTH:
         raise CalculatorError("Expression is too long")
-    text = text.strip().lower()
+    text = text.strip()
+    if lowercase:
+        text = text.lower()
     text = text.rstrip("?").strip()
     if text.endswith("=") and not text.endswith("=="):
         text = text[:-1]
-    if text.startswith("what is "):
+    if text.lower().startswith("what is "):
         text = text[len("what is "):]
-    text = text.replace("^", "**").replace("×", "*").replace("÷", "/")
+    text = text.replace("^", "**").replace("×", "*").replace("·", "*").replace("÷", "/")
     text = text.replace("π", "pi").replace("√", "sqrt")
     text = re.sub(r"\bmod\b", "%", text)
     if not text:
