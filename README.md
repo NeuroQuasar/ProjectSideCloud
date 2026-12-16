@@ -1,6 +1,6 @@
-# ProjectSideCloud
+# Calcsuite
 
-ProjectSideCloud is a small collection of Python and web experiments.
+Calcsuite is a small collection of Python and web experiments.
 This repository now has two Python 3 utilities with runnable entry points:
 
 - `calculator.py` - a safe scientific calculator
